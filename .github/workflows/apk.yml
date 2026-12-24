@@ -1,61 +1,24 @@
-name: Build Machina Launcher APK
+name: machina_launcher
+description: Machina Launcher
+publish_to: 'none'
+version: 1.0.0+1
 
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
+environment:
+  sdk: '>=3.0.0 <4.0.0'
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+dependencies:
+  flutter:
+    sdk: flutter
+  file_picker: ^10.3.2
+  http: ^1.2.2
+  path_provider: ^2.1.5
+  permission_handler: ^11.4.0
+  shared_preferences: ^2.5.2
 
-    steps:
-      - name: Depoyu Cek
-        uses: actions/checkout@v4
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
 
-      - name: Java Kur
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Flutter Kur
-        uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
-
-      - name: Dosyalari Koru ve Android Olustur
-        run: |
-          cp lib/main.dart /tmp/main.dart
-          cp pubspec.yaml /tmp/pubspec.yaml
-          if [ -f MainActivity.kt ]; then cp MainActivity.kt /tmp/MainActivity.kt; fi
-          if [ -f AndroidManifest.xml ]; then cp AndroidManifest.xml /tmp/AndroidManifest.xml; fi
-          flutter create . --project-name machina_launcher --org com.machina --platforms android
-          cp /tmp/main.dart lib/main.dart
-          cp /tmp/pubspec.yaml pubspec.yaml
-          if [ -f /tmp/MainActivity.kt ]; then cp /tmp/MainActivity.kt android/app/src/main/kotlin/com/machina/machina_launcher/MainActivity.kt; fi
-          if [ -f /tmp/AndroidManifest.xml ]; then cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml; fi
-
-      - name: Android SDK ve Gradle Ayarlarini Duzelt
-        run: |
-          if [ -f android/app/build.gradle.kts ]; then
-            sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/g' android/app/build.gradle.kts
-            sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 35/g' android/app/build.gradle.kts
-            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle.kts
-          fi
-          if [ -f android/app/build.gradle ]; then
-            sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/g' android/app/build.gradle
-            sed -i 's/targetSdkVersion flutter.targetSdkVersion/targetSdkVersion 35/g' android/app/build.gradle
-            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle
-          fi
-
-      - name: Paketleri Yukle ve APK Derle
-        run: |
-          flutter pub get
-          flutter build apk --release --no-tree-shake-icons
-
-      - name: APK Dosyasini Yukle
-        uses: actions/upload-artifact@v4
-        with:
-          name: MachinaLauncher-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+flutter:
+  uses-material-design: true
