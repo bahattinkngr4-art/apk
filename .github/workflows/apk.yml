@@ -24,13 +24,24 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Eksik Android Dosyalarini Tamamla
-        run: flutter create . --project-name machina_launcher --org com.machina --platforms android
+      - name: Dosyalari Koru ve Android Olustur
+        run: |
+          cp lib/main.dart /tmp/main.dart
+          cp pubspec.yaml /tmp/pubspec.yaml
+          [ -f MainActivity.kt ] && cp MainActivity.kt /tmp/MainActivity.kt
+          [ -f AndroidManifest.xml ] && cp AndroidManifest.xml /tmp/AndroidManifest.xml
+          flutter create . --project-name machina_launcher --org com.machina --platforms android
+          cp /tmp/main.dart lib/main.dart
+          cp /tmp/pubspec.yaml pubspec.yaml
+          [ -f /tmp/MainActivity.kt ] && cp /tmp/MainActivity.kt android/app/src/main/kotlin/com/machina/machina_launcher/MainActivity.kt
+          [ -f /tmp/AndroidManifest.xml ] && cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle.kts || true
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle || true
 
       - name: Paketleri Yukle ve APK Derle
         run: |
           flutter pub get
-          flutter build apk --release
+          flutter build apk --release --verbose
 
       - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
