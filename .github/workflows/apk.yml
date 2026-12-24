@@ -28,13 +28,13 @@ jobs:
         run: |
           cp lib/main.dart /tmp/main.dart
           cp pubspec.yaml /tmp/pubspec.yaml
-          [ -f MainActivity.kt ] && cp MainActivity.kt /tmp/MainActivity.kt
-          [ -f AndroidManifest.xml ] && cp AndroidManifest.xml /tmp/AndroidManifest.xml
+          if [ -f MainActivity.kt ]; then cp MainActivity.kt /tmp/MainActivity.kt; fi
+          if [ -f AndroidManifest.xml ]; then cp AndroidManifest.xml /tmp/AndroidManifest.xml; fi
           flutter create . --project-name machina_launcher --org com.machina --platforms android
           cp /tmp/main.dart lib/main.dart
           cp /tmp/pubspec.yaml pubspec.yaml
-          [ -f /tmp/MainActivity.kt ] && cp /tmp/MainActivity.kt android/app/src/main/kotlin/com/machina/machina_launcher/MainActivity.kt
-          [ -f /tmp/AndroidManifest.xml ] && cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          if [ -f /tmp/MainActivity.kt ]; then cp /tmp/MainActivity.kt android/app/src/main/kotlin/com/machina/machina_launcher/MainActivity.kt; fi
+          if [ -f /tmp/AndroidManifest.xml ]; then cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml; fi
 
       - name: Android SDK ve Gradle Ayarlarini Duzelt
         run: |
